@@ -1,0 +1,9 @@
+{
+  "appId": "com.magnavsdante.game",
+  "appName": "Magna vs Dante",
+  "webDir": "dist",
+  "backgroundColor": "#000000",
+  "android": {
+    "allowMixedContent": false
+  }
+}
