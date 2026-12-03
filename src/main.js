@@ -1,5 +1,9 @@
 import Phaser from 'phaser';
 import BootScene from './scenes/BootScene.js';
+import MenuScene from './scenes/MenuScene.js';
+import CharacterSelectScene from './scenes/CharacterSelectScene.js';
+import DifficultyScene from './scenes/DifficultyScene.js';
+import SettingsScene from './scenes/SettingsScene.js';
 
 const config = {
   type: Phaser.AUTO,
@@ -21,7 +25,7 @@ const config = {
   fps: {
     target: 60
   },
-  scene: [BootScene]
+  scene: [BootScene, MenuScene, CharacterSelectScene, DifficultyScene, SettingsScene]
 };
 
 new Phaser.Game(config);
