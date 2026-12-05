@@ -129,3 +129,55 @@ export default class TouchControls {
     const dir = this.moveAxis !== 0 ? this.moveAxis : -p.facing;
     p.dash(dir);
   }
+  update() {
+    const p = this.player;
+    if (!this.enabled) {
+      p.input.move = 0;
+      p.input.run = false;
+      p.input.block = false;
+      return;
+    }
+
+    // Doble toque en una dirección para dash.
+    const dir = this.moveAxis;
+    if (dir !== 0 && this.prevDir === 0) {
+      const now = this.scene.time.now;
+      if (this.lastDirTap.dir === dir && now - this.lastDirTap.time < DOUBLE_TAP_MS) {
+        p.dash(dir);
+        this.lastDirTap = { dir: 0, time: 0 };
+      } else {
+        this.lastDirTap = { dir, time: now };
+      }
+    }
+    this.prevDir = dir;
+
+    p.input.move = dir;
+    p.input.run = !!this.running;
+    p.input.block = !!this.holdButtons.block;
+
+    // Joystick hacia arriba = salto.
+    if (this.upPressed && !this.upLatched) {
+      p.jump();
+      this.upLatched = true;
+    } else if (!this.upPressed) {
+      this.upLatched = false;
+    }
+  }
+
+  setEnabled(value) {
+    this.enabled = value;
+    if (!value) {
+      this.joyPointer = null;
+      this.moveAxis = 0;
+      this.running = false;
+      this.holdButtons.block = false;
+      this.joyKnob.setPosition(JOY_X, JOY_Y);
+    }
+  }
+
+  destroy() {
+    this.scene.input.off('pointermove', this.onMove, this);
+    this.scene.input.off('pointerup', this.onUp, this);
+    this.scene.input.off('pointerupoutside', this.onUp, this);
+  }
+        }
