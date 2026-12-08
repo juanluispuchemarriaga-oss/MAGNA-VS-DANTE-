@@ -3,7 +3,7 @@ export default {
   name: 'MAGNA',
   title: 'Rey de los Bandidos',
   textureKey: 'magna-art',
-    portraitKey: 'magna-portrait',
+  portraitKey: 'magna-portrait',
   rig: true,
   colors: {
     primary: 0x7fb4ff,
