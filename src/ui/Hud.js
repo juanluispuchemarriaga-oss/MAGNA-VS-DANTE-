@@ -23,26 +23,23 @@ export default class Hud {
   buildSide(f, left, width) {
     const cfg = f.config;
     const s = this.scene;
-    const portraitX = left ? 60 : width - 60;
-    const dir = left ? 1 : -1;
-    const barX = left ? 120 : width - 120 - BAR_W;
+    const portraitX = left ? width / 2 - 80 : width / 2 + 80;
+    const barX = left ? 40 : width - 40 - BAR_W;
 
-    const frame = s.add.circle(portraitX, 56, 42, 0x0a0d1c).setDepth(98);
+    s.add.circle(portraitX, 56, 42, 0x0a0d1c).setDepth(98);
     s.add.image(portraitX, 56, cfg.portraitKey).setDisplaySize(76, 76).setDepth(99);
     const ring = s.add.graphics().setDepth(100);
     ring.lineStyle(4, cfg.colors.primary, 1);
     ring.strokeCircle(portraitX, 56, 42);
 
-    s.add.text(barX + (left ? 0 : BAR_W), 6, cfg.name, {
+    // Nombre en el extremo de la barra que queda junto al retrato.
+    s.add.text(left ? barX + BAR_W : barX, 6, cfg.name, {
       fontFamily: 'Arial Black, Arial, sans-serif', fontSize: '22px',
       color: '#ffffff', stroke: '#000000', strokeThickness: 4
-    }).setOrigin(left ? 0 : 1, 0).setDepth(100);
+    }).setOrigin(left ? 1 : 0, 0).setDepth(100);
 
     const gfx = s.add.graphics().setDepth(99);
-    return {
-      f, left, gfx, barX, dir, color: cfg.colors.primary,
-      hpShown: 1, flash: 0, ring, frame
-    };
+    return { f, left, gfx, barX, hpShown: 1, flash: 0, ring };
   }
 
   onNoMana({ fighter }) {
@@ -68,7 +65,8 @@ export default class Hud {
 
     const y1 = 34;
     const y2 = 66;
-    const fillFrom = (frac, w) => (left ? barX : barX + BAR_W - BAR_W * frac);
+    // Las barras se anclan al lado del retrato (el interior) y se vacían hacia el borde.
+    const fillFrom = (frac) => (left ? barX + BAR_W - BAR_W * frac : barX);
 
     gfx.clear();
     // Vida
@@ -88,4 +86,4 @@ export default class Hud {
     const mpFrac = f.infiniteMana ? 1 : mp;
     gfx.fillRect(fillFrom(mpFrac), y2, BAR_W * mpFrac, MP_H);
   }
-      }
+}
