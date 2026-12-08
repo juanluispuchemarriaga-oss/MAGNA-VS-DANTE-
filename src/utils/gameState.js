@@ -4,7 +4,8 @@ const defaults = {
   music: true,
   sfx: true,
   screenShake: true,
-  particles: 'high'
+  particles: 'high',
+  controls: null
 };
 
 function loadSettings() {
