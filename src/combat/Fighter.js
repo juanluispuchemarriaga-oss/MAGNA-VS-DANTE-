@@ -1,4 +1,7 @@
 import { StateMachine, State, ACTIONABLE, MOVABLE, AIRBORNE } from './stateMachine.js';
+import Rig from '../animation/Rig.js';
+import AnimController from '../animation/AnimController.js';
+import { getCharacter } from '../characters/registry.js';
 
 const GRAVITY = 1900;
 const MAX_RUN_SPEED_MULT = 1;
@@ -35,10 +38,20 @@ export default class Fighter {
     this.hasAirJumped = false;
     this.wantsBlock = false;
 
-    this.sprite = scene.add.image(x, groundY, config.textureKey)
-      .setOrigin(0.5, 1)
-      .setScale(0.5)
-      .setDepth(10);
+    const def = getCharacter(config.id);
+    if (def.skeleton) {
+      this.rig = new Rig(scene, def.skeleton, def.skeleton.scale);
+      this.rig.setDepth(10);
+      this.anim = new AnimController(this.rig, def.anims);
+      this.sprite = this.rig.container;
+    } else {
+      this.rig = null;
+      this.anim = null;
+      this.sprite = scene.add.image(x, groundY, config.textureKey)
+        .setOrigin(0.5, 1)
+        .setScale(0.5)
+        .setDepth(10);
+    }
     this.shadow = scene.add.ellipse(x, groundY, 110, 20, 0x000000, 0.4).setDepth(5);
     this.syncSprite();
   }
@@ -173,6 +186,7 @@ export default class Fighter {
       if (Math.abs(this.vx) < 5) this.vx = 0;
     }
 
+    if (this.anim) this.anim.update(this, dt);
     this.syncSprite();
   }
 
@@ -203,14 +217,16 @@ export default class Fighter {
 
   syncSprite() {
     this.sprite.setPosition(this.x, this.y);
-    this.sprite.setFlipX(this.facing === -1);
+    if (this.rig) this.rig.setFlipX(this.facing === -1);
+    else this.sprite.setFlipX(this.facing === -1);
     const air = Math.max(0, this.groundY - this.y);
     this.shadow.setPosition(this.x, this.groundY + 2);
     this.shadow.setScale(Math.max(0.4, 1 - air / 500), 1);
   }
 
   destroy() {
-    this.sprite.destroy();
+    if (this.rig) this.rig.destroy();
+    else this.sprite.destroy();
     this.shadow.destroy();
   }
-      }
+        }
