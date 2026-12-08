@@ -1,7 +1,8 @@
+// NOTA: esta carpeta contiene el arte de MAGNA (cabello morado, gafas, capa del Toro Negro).
 export default {
-  id: 'dante',
-  name: 'DANTE',
-  title: 'Gravedad Absoluta',
+  id: 'magna',
+  name: 'MAGNA',
+  title: 'Señor de las Cadenas',
   textureKey: 'dante-art',
   portraitKey: 'dante-portrait',
   colors: {
@@ -11,16 +12,16 @@ export default {
     glow: 0xd9c2ff
   },
   stats: {
-    maxHealth: 950,
+    maxHealth: 1000,
     maxMana: 100,
-    manaRegen: 7,
-    walkSpeed: 230,
-    runSpeed: 380,
-    jumpForce: 680,
-    weight: 0.95
+    manaRegen: 6,
+    walkSpeed: 190,
+    runSpeed: 320,
+    jumpForce: 620,
+    weight: 1.15
   },
   ui: {
-    description: 'Velocidad, gravedad y golpes de gran impacto.',
-    stars: { power: 5, speed: 4, range: 3, control: 4 }
+    description: 'Cadenas y control a media distancia.',
+    stars: { power: 4, speed: 3, range: 5, control: 5 }
   }
 };
