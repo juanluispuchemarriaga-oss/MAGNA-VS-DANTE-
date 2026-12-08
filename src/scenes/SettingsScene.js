@@ -16,8 +16,8 @@ export default class SettingsScene extends Phaser.Scene {
     this.cameras.main.fadeIn(300, 0, 0, 0);
     addBackground(this);
 
-    this.add.text(width / 2, 60, 'AJUSTES', {
-      fontFamily: 'Arial Black, Arial, sans-serif', fontSize: '48px',
+    this.add.text(width / 2, 50, 'AJUSTES', {
+      fontFamily: 'Arial Black, Arial, sans-serif', fontSize: '44px',
       color: '#ffffff', stroke: '#000000', strokeThickness: 6
     }).setOrigin(0.5).setDepth(5);
 
@@ -51,9 +51,9 @@ export default class SettingsScene extends Phaser.Scene {
     ];
 
     rows.forEach((row, i) => {
-      const y = 190 + i * 100;
+      const y = 130 + i * 80;
       this.add.text(width / 2 - 360, y, row.label, {
-        fontFamily: 'Arial Black, Arial, sans-serif', fontSize: '28px',
+        fontFamily: 'Arial Black, Arial, sans-serif', fontSize: '26px',
         color: '#ffffff', stroke: '#000000', strokeThickness: 4
       }).setOrigin(0, 0.5).setDepth(5);
 
@@ -61,16 +61,20 @@ export default class SettingsScene extends Phaser.Scene {
         row.toggle();
         gameState.saveSettings();
         btn.setLabel(row.value());
-      }, { width: 220, height: 64, fontSize: 26, color: 0x7fb4ff });
+      }, { width: 220, height: 60, fontSize: 24, color: 0x7fb4ff });
       btn.setDepth(6);
     });
 
-    this.add.text(width / 2, height - 110, 'Los cambios de partículas se aplican al volver al menú.', {
+    new Button(this, width / 2, 470, 'EDITAR CONTROLES', () => this.fadeTo('ControlsEditScene'), {
+      width: 420, height: 64, fontSize: 26, color: 0xffd34a
+    }).setDepth(6);
+
+    this.add.text(width / 2, 540, 'Los cambios de partículas se aplican al volver al menú.', {
       fontFamily: 'Arial, sans-serif', fontSize: '18px', color: '#9aa3b5'
     }).setOrigin(0.5).setDepth(5);
 
-    new Button(this, 150, height - 50, 'VOLVER', () => this.fadeTo('MenuScene'), {
-      width: 220, height: 60, fontSize: 24, color: 0x9aa3b5
+    new Button(this, 150, height - 45, 'VOLVER', () => this.fadeTo('MenuScene'), {
+      width: 220, height: 56, fontSize: 24, color: 0x9aa3b5
     }).setDepth(6);
   }
 
@@ -78,4 +82,4 @@ export default class SettingsScene extends Phaser.Scene {
     this.cameras.main.fadeOut(250, 0, 0, 0);
     this.cameras.main.once('camerafadeoutcomplete', () => this.scene.start(key));
   }
-      }
+}
