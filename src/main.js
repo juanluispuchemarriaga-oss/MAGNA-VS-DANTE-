@@ -4,6 +4,7 @@ import MenuScene from './scenes/MenuScene.js';
 import CharacterSelectScene from './scenes/CharacterSelectScene.js';
 import DifficultyScene from './scenes/DifficultyScene.js';
 import SettingsScene from './scenes/SettingsScene.js';
+import ControlsEditScene from './scenes/ControlsEditScene.js';
 import FightScene from './scenes/FightScene.js';
 
 const config = {
@@ -32,6 +33,7 @@ const config = {
     CharacterSelectScene,
     DifficultyScene,
     SettingsScene,
+    ControlsEditScene,
     FightScene
   ]
 };
