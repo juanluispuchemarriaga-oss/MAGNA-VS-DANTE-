@@ -148,3 +148,58 @@ function drawCape(ctx) {
   [[60, 40, 40, 360], [90, 30, 84, 372], [130, 30, 136, 372], [160, 40, 182, 360]]
     .forEach(([a, b, c, d]) => line(ctx, a, b, c, d, 2, '#2f3a68'));
        }
+// ---- Brazo superior 44x110. Articulación (hombro) en (22,16). ----
+function drawUpperArm(ctx) {
+  limb(ctx, [[22, 18], [22, 90]], 30, '#6b4a35');
+  line(ctx, 10, 60, 34, 60, 5, '#8a6246');
+}
+
+// ---- Antebrazo + mano 44x110. Articulación (codo) en (22,14). ----
+function drawForearm(ctx) {
+  limb(ctx, [[22, 16], [22, 70]], 28, '#6b4a35');
+  line(ctx, 10, 48, 34, 48, 5, '#8a6246');
+  poly(ctx, [[8, 66], [36, 66], [36, 80], [8, 80]], '#2b1f1a');
+  ell(ctx, 22, 90, 14, 14, '#d6a07a');
+  line(ctx, 14, 88, 30, 88, 2);
+}
+
+// ---- Muslo 56x130. Articulación (cadera) en (28,14). ----
+function drawThigh(ctx) {
+  poly(ctx, [[8, 8], [48, 8], [52, 70], [50, 120], [6, 120], [4, 70]], '#2b2220');
+  poly(ctx, [[4, 100], [52, 100], [52, 124], [4, 124]], '#8a6246');
+}
+
+// ---- Pierna inferior + bota 64x130. Articulación (rodilla) en (30,10). ----
+function drawShin(ctx) {
+  poly(ctx, [[10, 6], [50, 6], [48, 90], [12, 90]], '#6b4a35');
+  poly(ctx, [[8, 84], [52, 84], [60, 106], [64, 124], [2, 124], [6, 104]], '#6b4a35');
+  line(ctx, 14, 98, 50, 98, 3, '#3a281c');
+}
+
+export const MAGNA_PARTS = {
+  head: { w: 110, h: 150, draw: drawHead },
+  fur: { w: 240, h: 100, draw: drawFur },
+  torso: { w: 140, h: 200, draw: drawTorso },
+  cape: { w: 220, h: 400, draw: drawCape },
+  upperArm: { w: 44, h: 110, draw: drawUpperArm },
+  forearm: { w: 44, h: 110, draw: drawForearm },
+  thigh: { w: 56, h: 130, draw: drawThigh },
+  shin: { w: 64, h: 130, draw: drawShin },
+  upperArmFar: { w: 44, h: 110, draw: drawUpperArm, shade: 0.35 },
+  forearmFar: { w: 44, h: 110, draw: drawForearm, shade: 0.35 },
+  thighFar: { w: 56, h: 130, draw: drawThigh, shade: 0.35 },
+  shinFar: { w: 64, h: 130, draw: drawShin, shade: 0.35 }
+};
+
+// Crea una textura por pieza: 'magna-<nombre>'.
+export function buildMagnaParts(scene) {
+  Object.entries(MAGNA_PARTS).forEach(([name, p]) => {
+    const key = `magna-${name}`;
+    if (scene.textures.exists(key)) return;
+    const tex = scene.textures.createCanvas(key, p.w, p.h);
+    const ctx = tex.getContext();
+    p.draw(ctx);
+    if (p.shade) shade(ctx, p.w, p.h, p.shade);
+    tex.refresh();
+  });
+    }
