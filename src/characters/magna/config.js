@@ -1,6 +1,7 @@
+// NOTA: esta carpeta contiene el arte y el rig de DANTE (corona, pelaje y manto).
 export default {
-  id: 'magna',
-  name: 'MAGNA',
+  id: 'dante',
+  name: 'DANTE',
   title: 'Rey de los Bandidos',
   textureKey: 'magna-art',
   portraitKey: 'magna-portrait',
@@ -12,16 +13,16 @@ export default {
     glow: 0xbfd8ff
   },
   stats: {
-    maxHealth: 1000,
+    maxHealth: 950,
     maxMana: 100,
-    manaRegen: 6,
-    walkSpeed: 190,
-    runSpeed: 320,
-    jumpForce: 620,
-    weight: 1.15
+    manaRegen: 7,
+    walkSpeed: 230,
+    runSpeed: 380,
+    jumpForce: 680,
+    weight: 0.95
   },
   ui: {
-    description: 'Cadenas y control a media distancia.',
-    stars: { power: 4, speed: 3, range: 5, control: 5 }
+    description: 'Gravedad y golpes de gran impacto.',
+    stars: { power: 5, speed: 4, range: 3, control: 4 }
   }
 };
