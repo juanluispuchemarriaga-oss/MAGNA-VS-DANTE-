@@ -13,36 +13,36 @@ export default class MenuScene extends Phaser.Scene {
     this.cameras.main.fadeIn(400, 0, 0, 0);
     addBackground(this);
 
-    // halos de luz detrás de cada personaje
+    // Magna (cabello morado, gafas) a la izquierda. Dante (corona, manto) a la derecha.
     const glowL = this.add.image(250, 400, 'particle-dot')
-      .setTint(0x7fb4ff).setAlpha(0.22).setScale(18).setBlendMode('ADD').setDepth(-4);
-    const glowR = this.add.image(1030, 400, 'particle-dot')
       .setTint(0xb48cff).setAlpha(0.22).setScale(18).setBlendMode('ADD').setDepth(-4);
+    const glowR = this.add.image(1030, 400, 'particle-dot')
+      .setTint(0x7fb4ff).setAlpha(0.22).setScale(18).setBlendMode('ADD').setDepth(-4);
     this.tweens.add({
       targets: [glowL, glowR], alpha: 0.12, duration: 2400,
       yoyo: true, repeat: -1, ease: 'Sine.inOut'
     });
 
     // personajes con respiración sutil
-    const magna = this.add.image(230, height + 10, 'magna-art')
+    const magna = this.add.image(230, height + 10, 'dante-art')
       .setOrigin(0.5, 1).setScale(0.9).setDepth(1);
-    const dante = this.add.image(1050, height + 10, 'dante-art')
+    const dante = this.add.image(1050, height + 10, 'magna-art')
       .setOrigin(0.5, 1).setScale(0.9).setFlipX(true).setDepth(1);
     this.tweens.add({
-      targets: magna, scaleY: 0.915, duration: 1700,
+      targets: magna, scaleY: 0.915, duration: 1500,
       yoyo: true, repeat: -1, ease: 'Sine.inOut'
     });
     this.tweens.add({
-      targets: dante, scaleY: 0.915, duration: 1500,
+      targets: dante, scaleY: 0.915, duration: 1700,
       yoyo: true, repeat: -1, ease: 'Sine.inOut'
     });
 
     // logo compacto
     const title = this.add.text(width / 2, 70, 'MAGNA', {
       fontFamily: 'Arial Black, Arial, sans-serif', fontSize: '72px',
-      color: '#dbe8ff', stroke: '#1b2a66', strokeThickness: 8
+      color: '#eadcff', stroke: '#341a66', strokeThickness: 8
     }).setOrigin(0.5).setDepth(5);
-    title.setShadow(0, 0, '#7fb4ff', 20, true, true);
+    title.setShadow(0, 0, '#b48cff', 20, true, true);
 
     const vs = this.add.text(width / 2, 124, 'VS', {
       fontFamily: 'Arial Black, Arial, sans-serif', fontSize: '30px',
@@ -51,16 +51,16 @@ export default class MenuScene extends Phaser.Scene {
 
     const title2 = this.add.text(width / 2, 180, 'DANTE', {
       fontFamily: 'Arial Black, Arial, sans-serif', fontSize: '72px',
-      color: '#eadcff', stroke: '#341a66', strokeThickness: 8
+      color: '#dbe8ff', stroke: '#1b2a66', strokeThickness: 8
     }).setOrigin(0.5).setDepth(5);
-    title2.setShadow(0, 0, '#b48cff', 20, true, true);
+    title2.setShadow(0, 0, '#7fb4ff', 20, true, true);
 
     this.tweens.add({
       targets: vs, scale: 1.15, duration: 900,
       yoyo: true, repeat: -1, ease: 'Sine.inOut'
     });
 
-    // botones: caben los 4 dentro de la pantalla
+    // botones
     const bx = width / 2;
     const by = 300;
     const gap = 76;
@@ -87,4 +87,4 @@ export default class MenuScene extends Phaser.Scene {
     this.cameras.main.fadeOut(250, 0, 0, 0);
     this.cameras.main.once('camerafadeoutcomplete', () => this.scene.start(key));
   }
-        }
+}
