@@ -1,25 +1,31 @@
 import Phaser from 'phaser';
+import { getLayout } from './controlsLayout.js';
 
-const JOY_X = 170;
-const JOY_Y = 570;
 const JOY_R = 85;
 const KNOB_R = 38;
 const DEAD_ZONE = 0.28;
 const RUN_ZONE = 0.85;
 const DOUBLE_TAP_MS = 260;
+const FOLLOW_SLACK = 1.15;
 
 export default class TouchControls {
-  constructor(scene, player, combat) {
+  constructor(scene, player, combat, opts = {}) {
     this.scene = scene;
     this.player = player;
     this.combat = combat;
     this.enabled = true;
+    this.layout = getLayout();
     this.joyPointer = null;
     this.moveAxis = 0;
+    this.running = false;
+    this.upPressed = false;
+    this.upLatched = false;
     this.lastDirTap = { dir: 0, time: 0 };
     this.prevDir = 0;
     this.holdButtons = {};
-    this.buttons = [];
+    this.buttons = {};
+    this.joyCenter = { x: this.layout.joy.x, y: this.layout.joy.y };
+    this.extraActions = opts.extraActions || {};
 
     this.buildJoystick();
     this.buildButtons();
@@ -32,36 +38,56 @@ export default class TouchControls {
 
   buildJoystick() {
     const s = this.scene;
-    this.joyBase = s.add.circle(JOY_X, JOY_Y, JOY_R, 0x0a0d1c, 0.45)
-      .setStrokeStyle(3, 0x7fb4ff, 0.7).setDepth(200);
-    this.joyKnob = s.add.circle(JOY_X, JOY_Y, KNOB_R, 0x7fb4ff, 0.6)
-      .setStrokeStyle(3, 0xffffff, 0.8).setDepth(201);
+    const j = this.layout.joy;
+    const r = JOY_R * j.scale;
+    this.joyR = r;
+    this.joyBase = s.add.circle(j.x, j.y, r, 0x0a0d1c, 0.35)
+      .setStrokeStyle(3, 0x7fb4ff, 0.5).setDepth(200);
+    this.joyKnob = s.add.circle(j.x, j.y, KNOB_R * j.scale, 0x7fb4ff, 0.5)
+      .setStrokeStyle(3, 0xffffff, 0.7).setDepth(201);
 
-    // Zona táctil amplia para el joystick (mitad izquierda inferior).
-    this.joyZone = s.add.zone(210, 520, 420, 400).setDepth(199).setInteractive();
+    // Zona táctil: toda la mitad izquierda de la pantalla.
+    this.joyZone = s.add.zone(0, 80, 640, 640).setOrigin(0, 0)
+      .setDepth(199).setInteractive();
     this.joyZone.on('pointerdown', (p) => {
       if (this.joyPointer) return;
       this.joyPointer = p;
+      this.joyCenter = { x: p.x, y: p.y };
+      this.joyBase.setPosition(p.x, p.y).setAlpha(1);
+      this.joyKnob.setPosition(p.x, p.y).setAlpha(1);
       this.onMove(p);
     });
   }
 
   onMove(p) {
     if (!this.joyPointer || p.id !== this.joyPointer.id) return;
-    let dx = p.x - JOY_X;
-    let dy = p.y - JOY_Y;
+    const c = this.joyCenter;
+    let dx = p.x - c.x;
+    let dy = p.y - c.y;
     const len = Math.hypot(dx, dy);
-    if (len > JOY_R) {
-      dx = (dx / len) * JOY_R;
-      dy = (dy / len) * JOY_R;
+    const R = this.joyR;
+
+    // El centro sigue al dedo si se aleja demasiado.
+    if (len > R * FOLLOW_SLACK) {
+      const k = (len - R * FOLLOW_SLACK) / len;
+      c.x += dx * k;
+      c.y += dy * k;
+      dx = p.x - c.x;
+      dy = p.y - c.y;
+      this.joyBase.setPosition(c.x, c.y);
     }
-    this.joyKnob.setPosition(JOY_X + dx, JOY_Y + dy);
-    const nx = dx / JOY_R;
-    const ny = dy / JOY_R;
+    const l2 = Math.hypot(dx, dy);
+    if (l2 > R) {
+      dx = (dx / l2) * R;
+      dy = (dy / l2) * R;
+    }
+    this.joyKnob.setPosition(c.x + dx, c.y + dy);
+
+    const nx = dx / R;
+    const ny = dy / R;
     this.moveAxis = Math.abs(nx) < DEAD_ZONE ? 0 : Math.sign(nx);
     this.running = Math.abs(nx) >= RUN_ZONE;
     this.upPressed = ny < -0.6;
-    this.downPressed = ny > 0.6;
   }
 
   onUp(p) {
@@ -70,14 +96,18 @@ export default class TouchControls {
     this.moveAxis = 0;
     this.running = false;
     this.upPressed = false;
-    this.downPressed = false;
-    this.joyKnob.setPosition(JOY_X, JOY_Y);
+    const j = this.layout.joy;
+    this.joyCenter = { x: j.x, y: j.y };
+    this.joyBase.setPosition(j.x, j.y).setAlpha(0.6);
+    this.joyKnob.setPosition(j.x, j.y).setAlpha(0.6);
   }
 
   // Botón circular con animación de pulsación.
-  addButton(x, y, r, label, color, onDown, onUp, hold = false) {
+  addButton(name, label, color, onDown, onUp) {
     const s = this.scene;
-    const c = s.add.container(x, y).setDepth(200);
+    const spec = this.layout[name];
+    const r = Math.round(54 * spec.scale);
+    const c = s.add.container(spec.x, spec.y).setDepth(200);
     const bg = s.add.circle(0, 0, r, 0x0a0d1c, 0.55).setStrokeStyle(4, color, 0.9);
     const txt = s.add.text(0, 0, label, {
       fontFamily: 'Arial Black, Arial, sans-serif',
@@ -87,11 +117,10 @@ export default class TouchControls {
     c.add([bg, txt]);
     c.setSize(r * 2, r * 2).setInteractive();
 
-    const btn = { c, bg, r, color, pointer: null, hold, down: false };
+    const btn = { c, bg, r, color, pointer: null };
     c.on('pointerdown', (p) => {
       if (!this.enabled || btn.pointer) return;
       btn.pointer = p;
-      btn.down = true;
       c.setScale(0.9);
       bg.setFillStyle(color, 0.45);
       if (onDown) onDown();
@@ -99,7 +128,6 @@ export default class TouchControls {
     const release = (p) => {
       if (!btn.pointer || (p && p.id !== btn.pointer.id)) return;
       btn.pointer = null;
-      btn.down = false;
       c.setScale(1);
       bg.setFillStyle(0x0a0d1c, 0.55);
       if (onUp) onUp();
@@ -107,21 +135,20 @@ export default class TouchControls {
     c.on('pointerup', release);
     c.on('pointerout', release);
     s.input.on('pointerup', release);
-    this.buttons.push(btn);
+    this.buttons[name] = btn;
     return btn;
   }
 
   buildButtons() {
     const p = this.player;
     const cs = this.combat;
-
-    this.addButton(1130, 590, 62, 'L', 0x7fb4ff, () => cs.tryAttack(p, 'light'));
-    this.addButton(1010, 640, 54, 'H', 0xffa94a, () => cs.tryAttack(p, 'heavy'));
-    this.addButton(1150, 470, 50, 'SAL', 0x6fe39a, () => p.jump());
-    this.addButton(890, 590, 48, 'DSH', 0xffd34a, () => this.doDash());
-    this.blockBtn = this.addButton(340, 650, 48, 'BLQ', 0xb48cff,
+    this.addButton('light', 'L', 0x7fb4ff, () => cs.tryAttack(p, 'light'));
+    this.addButton('heavy', 'H', 0xffa94a, () => cs.tryAttack(p, 'heavy'));
+    this.addButton('jump', 'SAL', 0x6fe39a, () => p.jump());
+    this.addButton('dash', 'DSH', 0xffd34a, () => this.doDash());
+    this.addButton('block', 'BLQ', 0xb48cff,
       () => { this.holdButtons.block = true; },
-      () => { this.holdButtons.block = false; }, true);
+      () => { this.holdButtons.block = false; });
   }
 
   doDash() {
@@ -129,6 +156,7 @@ export default class TouchControls {
     const dir = this.moveAxis !== 0 ? this.moveAxis : -p.facing;
     p.dash(dir);
   }
+
   update() {
     const p = this.player;
     if (!this.enabled) {
@@ -171,7 +199,9 @@ export default class TouchControls {
       this.moveAxis = 0;
       this.running = false;
       this.holdButtons.block = false;
-      this.joyKnob.setPosition(JOY_X, JOY_Y);
+      const j = this.layout.joy;
+      this.joyBase.setPosition(j.x, j.y);
+      this.joyKnob.setPosition(j.x, j.y);
     }
   }
 
@@ -180,4 +210,4 @@ export default class TouchControls {
     this.scene.input.off('pointerup', this.onUp, this);
     this.scene.input.off('pointerupoutside', this.onUp, this);
   }
-        }
+      }
